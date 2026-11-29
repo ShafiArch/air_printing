@@ -69,22 +69,25 @@ INVERSION = {
 
 MACHINE = {
     "h2": "Six arms, one medium",
-    "sub": "A hexagonal ring of air injectors",
+    "sub": "Six air injectors around one table",
     "blocks": [
-        ("The ring", "Six robotic arms stand on a hexagonal ring around a block of medium, 60 degrees apart, "
-         "like the six carbon atoms of a benzene ring. Each one carries a pneumatic injector modeled on a "
-         "medical syringe: a barrel that meters a set volume of air, a plunger driven by a servo, a one way "
-         "valve that keeps the medium out, and a fine needle that can be heated for molten plastic."),
-        ("Working together", "The arms plunge, pulse and withdraw in turns. Six of them reach every point of "
-         "the block from at least two directions and keep each needle path short. They also balance one "
-         "another: opposite arms fire together, so the push on the soft medium stays even and the lattice "
-         "does not drift. Working in parallel, the ring opens up to six cells at once."),
+        ("The table", "Six robotic arms stand around a rectangular print table, each on its own riser, placed "
+         "where the part needs them rather than on a grid. Four work from the back and the sides; two hold "
+         "the front corners, so the front of the part stays open to view. Each arm carries a pneumatic "
+         "injector modeled on a medical syringe: a barrel that meters a set volume of air, a plunger driven "
+         "by a servo, a one way valve that keeps the medium out, and a fine needle that can be heated for "
+         "molten plastic."),
+        ("Working together", "The arms work at a moving front. A band of fresh medium rides at the top of the "
+         "part; the needles foam it pulse by pulse, and below the band the thin walls drain and set, leaving "
+         "struts. Arms on opposite sides of the part fire together, so the push on the soft medium stays "
+         "even and the lattice does not drift. Between them the six reach every point of the part, and "
+         "working in parallel they open up to six cells at once."),
     ],
     "facts": [
-        ("Arms", "Six, six axis, on a hexagonal ring"),
-        ("Block", "About 1.2 m across, 0.7 m high"),
+        ("Arms", "Six, six axis, on risers around the table"),
+        ("Table", "2.6 by 1.8 m"),
+        ("Part", "Free form lattice shell, about 1.25 m tall"),
         ("Injector", "Syringe barrel, servo plunger, check valve, heated needle"),
-        ("Needle", "0.8 to 3 mm"),
         ("Sensing", "Ultrasound, to watch cells grow inside opaque media"),
         ("Control", "Void map in Rhino and Grasshopper; one score for six arms"),
     ],
@@ -110,7 +113,7 @@ PROCESS = {
         ("Set", "The medium dries, cures or cools and locks the cells in place."),
         ("Release", "The mold opens, excess medium drains back for reuse, and the lattice stands."),
     ],
-    "gif": "Six injectors build a lattice from the bottom up; opposite arms fire together.",
+    "gif": "Six injectors raise a free form lattice from the bottom up; fresh cells show orange, and the wet walls drain into struts.",
 }
 
 MATERIAL = {
@@ -170,7 +173,7 @@ ARCHITECTURE = {
          "mostly air, acoustic panels with open cells, screens that grade from solid to open for light and "
          "view, floats for flood prone sites, and shells whose thickness is mostly void."),
         ("The Void Pavilion", "The first test at building scale is a vault of air printed earth blocks, each "
-         "printed in one session in the six arm ring. Cells are small and dense at the springing, where the "
+         "printed in one session on the six arm table. Cells are small and dense at the springing, where the "
          "thrust gathers, and open up toward the crown, where the vault lets the light through."),
     ],
     "numbers": [
@@ -192,7 +195,7 @@ LINEAGE = {
     "next": [
         ("Bench", "One syringe in a clear gel that stands in for clay, to film how pulse volume and pressure set the size of a cell."),
         ("Pair", "Two opposite arms in clay slip, to test the pressure balance and the wall thickness."),
-        ("Ring", "Six arms and earth blocks, with compression and thermal tests; then the vault."),
+        ("Table", "Six arms and earth blocks, with compression and thermal tests; then the vault."),
     ],
 }
 

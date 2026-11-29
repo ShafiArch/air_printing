@@ -7,14 +7,11 @@ Live page, once GitHub Pages is on for this repository: https://shafiarch.github
 ## What is here
 
 | Path | What it is |
-| --- | --- |
+|:-|:-|
 | `index.html`, `assets/` | The project page: plain HTML, CSS and JavaScript, no build step |
-| `img/air-printing.gif` | The animation: six injectors build a lattice from the bottom up. `air-printing-night.gif` and `air-printing-clay.gif` are the same loop on the Night and Clay canvases; the page picks the one that matches the theme |
-| `img/*.webp`, `img/og.jpg` | Renders used on the page, and the preview image for links |
-| `drawings/` | The drawings as SVG, in print colours and Century Gothic (the page draws the same ones inline, coloured by the theme) |
+| `images/` | Every image of the project: the animation, the renders, the link preview, the frames used in the spreads, the drawings (`images/drawings/`) and the flipbook pages (`images/flipbook/`). `images/README.md` lists each file and where it appears |
 | `spreads/air-printing-spreads.pptx` | Seven editable A3 double page spreads (84 x 29.7 cm), the flipbook's spread size |
-| `spreads/flipbook/` | The seven spreads exported at 9922 x 3508, ready for `works_flipbook/pages/` |
-| `tools/` | The scripts that made the renders, the animation, the drawings, the page and the spreads |
+| `tools/` | The scripts that made the placeholder images, the drawings, the page and the spreads (optional; nothing on the page needs them) |
 
 ## Deploy
 
@@ -24,15 +21,15 @@ Live page, once GitHub Pages is on for this repository: https://shafiarch.github
 
 ## Editing
 
-- **Text:** edit `index.html`. All of it also lives in `tools/content.py`; `python3 tools/build_site.py . tools/drawings-web` rebuilds the page from it.
-- **Images:** export a new file into `img/` with the same name. Renders are WebP with transparency, so they sit on any theme.
+- **Text:** edit `index.html`. All of it also lives in `tools/content.py`; `python3 tools/build_site.py . images/drawings/web` rebuilds the page from it.
+- **Images:** save the new image into `images/` with the same name as the one it replaces. The page shows each image at its own proportions, so the size can change. One file per image, the same on every theme.
 - **Themes:** Trace, Night and Clay, as on the works site; the choice carries over through the same `site-theme` key. One accent, orange red; in the drawings it always means air.
 - **Spreads:** open the `.pptx` in PowerPoint. Text, tables, the timeline and the Grasshopper flow are native and editable. The drawings are SVG pictures: right click, Convert to Shape, and every line and label can be edited. Renders are ordinary pictures. Fonts: Century Gothic, as on the portfolio boards.
-- **Flipbook:** the files in `spreads/flipbook/` follow the flipbook's naming; upload them to `works_flipbook/pages/` and add them with the page order tool. They are an export of the deck as delivered; after editing the deck, export again at 300 dpi (9922 x 3508).
+- **Flipbook:** the files in `images/flipbook/` follow the flipbook's naming; upload them to `works_flipbook/pages/` and add them with the page order tool. They are an export of the deck as delivered; after editing the deck, export again at 300 dpi (9922 x 3508).
 
-## How the images were made
+## About the images
 
-Generated with AI (Claude), in code. The geometry is a power diagram foam: each injection is a bubble with a centre and a size, small bubbles stay round, large ones press into their neighbours, and the medium is what is left between them. Meshes come from signed distance fields in Python (NumPy, SciPy, scikit-image) and are rendered with Blender Cycles; the drawings are generated SVG. `tools/README.md` lists the scripts.
+The images in `images/` are placeholders, generated with AI (Claude) in code (Blender renders and generated SVG drawings), to be replaced. `images/README.md` lists every slot.
 
 ## On the works site
 
