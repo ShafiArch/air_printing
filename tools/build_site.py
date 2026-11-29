@@ -1,13 +1,12 @@
 """Writes index.html for the Air Printing site from content.py and the web drawings.
-usage: build_site.py <site dir> <web drawings dir, normally <site dir>/images/drawings/web>
-Every image the page shows is a single file in images/; replace a file, keep its name."""
+usage: build_site.py <site dir> <web drawings dir>"""
 import os, sys, re
 from html import escape as E
 sys.path.insert(0, os.path.dirname(__file__))
 import content as C
 
 SITE, DG = sys.argv[1], sys.argv[2]
-V = "3"
+V = "1"
 BASE = "https://shafiarch.github.io/air_printing/"
 
 
@@ -55,9 +54,10 @@ toc = "".join(f'<a href="#{i}"><span>{n}</span> {E(l)}</a>' for i, n, l, _ in se
 index = "".join(f'<li><a href="#{i}"><span class="n">{n}</span><span class="t">{E(l)}</span><span class="m">{E(m)}</span></a></li>' for i, n, l, m in secs)
 facts = "".join(f"<div><dt>{E(k)}</dt><dd>{E(v)}</dd></div>" for k, v in C.FACTS)
 
-gw, gh = dims("images/hero.gif", (960, 540))
-gif = (f'<img src="images/hero.gif" alt="Animation: six robotic arms around a table inject air at the top of a '
-       f'growing lattice; it rises from the bottom up as the wet walls drain into struts" width="{gw}" height="{gh}">')
+gw, gh = dims("img/air-printing.gif", (960, 540))
+gif = (f'<img data-gif src="img/air-printing.gif" data-trace="img/air-printing.gif" data-night="img/air-printing-night.gif" '
+       f'data-clay="img/air-printing-clay.gif" alt="Animation: six robotic arms inject air into a block of medium; '
+       f'cells open from the bottom up and press into a lattice" width="{gw}" height="{gh}">')
 
 # 01 premise
 P = C.PREMISE
@@ -93,8 +93,8 @@ machine = f'''
     <section class="project" id="machine">
       <div class="board">
         <div class="span-4">{head("03", "Machine", M)}{prose(M["blocks"][:1])}</div>
-        <figure class="span-8">{img("images/machine.webp", "Render of the air printer: six white industrial arms on risers around a rectangular table inject air into a free form lattice; the band at the top is wet foam with fresh orange cells")}<figcaption>Six arms around a rectangular table raise a free form lattice. The band at the top is wet foam, fresh cells in orange; below it the walls have drained into struts.</figcaption></figure>
-        <figure class="span-5 half-t">{svg("machine-plan")}<figcaption class="legend"><span><i></i>arms that fire together</span><span>Table 2.6 by 1.8 m; the front stays open</span></figcaption></figure>
+        <figure class="span-8">{img("img/hero-machine.webp", "Render of the six arm air printer: six white robotic arms on a hexagonal ring, syringe injectors in a block of clay; a wedge cut away shows the air cells forming inside")}<figcaption>Six arms on a hexagonal ring; the cut shows cells formed below and bubbles still growing near the needles.</figcaption></figure>
+        <figure class="span-5 half-t">{svg("machine-plan")}<figcaption class="legend"><span><i></i>opposite arms fire together</span><span><i class="g"></i>reach of each arm</span><span>Ring 3.2 m across</span></figcaption></figure>
         <figure class="span-3 half-t">{svg("injector")}<figcaption>Section through an injector</figcaption></figure>
         <div class="span-4 self-center">{prose(M["blocks"][1:], "prose")}<ol class="anatomy">{anat}</ol></div>
         <dl class="facts machine-facts full">{mfacts}</dl>
@@ -107,8 +107,8 @@ steps = "".join(f'<li>{svg(f"step-{i + 1}")}<b><span>{i + 1}</span>{E(n)}</b><p>
 process = f'''
     <section class="project" id="process">
       <div class="board">
-        <div class="span-4">{head("04", "Process", PR)}<div class="prose"><p>{E(PR["gif"])} The animation at the top of the page runs the steps on the table; below, each step on its own.</p></div></div>
-        <figure class="span-8">{img("images/machine-detail.webp", "Close up render: syringe needles at the top of the lattice inject air into a wet band of foam; fresh cells are orange, the drained lattice below is brown", (2000, 1400))}<figcaption>Close up: needles at the growth front. Fresh cells show orange; below the wet band the walls drain into struts.</figcaption></figure>
+        <div class="span-4">{head("04", "Process", PR)}<div class="prose"><p>{E(PR["gif"])} The animation at the top of the page runs the steps on the ring; below, each step on its own.</p></div></div>
+        <figure class="span-8">{img("img/machine-detail.webp", "Close up render: needles enter the clay block; the cut face shows the air cells, formed below and still growing near the top", (2000, 1400))}<figcaption>Close up: needles in the growing cells; the cut face shows the cells formed below.</figcaption></figure>
         <ol class="steps full">{steps}</ol>
       </div>
     </section>'''
@@ -122,7 +122,7 @@ material = f'''
     <section class="project" id="material">
       <div class="board">
         <div class="span-4">{head("05", "Material", MA, f"<p>{E(MA['body'])}</p>")}</div>
-        <figure class="span-8">{img("images/materials.webp", "Four air printed test blocks: mud, fired clay, recycled plastic and concrete, each with a corner cut away to show its cells", (2400, 900))}<div class="samples">{samples}</div></figure>
+        <figure class="span-8">{img("img/materials.webp", "Four air printed test blocks: mud, fired clay, recycled plastic and concrete, each with a corner cut away to show its cells", (2400, 900))}<div class="samples">{samples}</div></figure>
         <div class="table-wrap full"><table class="matrix"><thead><tr>{th}</tr></thead><tbody>{rows}</tbody></table></div>
       </div>
     </section>'''
@@ -138,7 +138,7 @@ lattice = f'''
     <section class="project" id="lattice">
       <div class="board">
         <div class="span-4">{head("06", "Lattice", L)}{prose(L["blocks"][:1])}</div>
-        <figure class="span-5">{img("images/lattice.webp", "Render of a released air printed block of earth with one corner cut away: small closed cells at the bottom, larger cells at the top", (1800, 1800))}<figcaption>A released test block, 500 mm; cells grade from small at the base to large at the top.</figcaption></figure>
+        <figure class="span-5">{img("img/lattice-block.webp", "Render of a released air printed block of earth with one corner cut away: small closed cells at the bottom, larger cells at the top", (1800, 1800))}<figcaption>A released test block, 500 mm; cells grade from small at the base to large at the top.</figcaption></figure>
         <div class="span-3 self-center">{prose(L["blocks"][1:])}</div>
         <figure class="span-6 half-t">{svg("plateau")}<figcaption>Plateau's laws, the rules a foam settles into</figcaption></figure>
         <div class="span-6 half-t"><p class="code-title">{E(L["code_title"])}</p><pre class="code">{code}</pre></div>
@@ -153,7 +153,7 @@ architecture = f'''
     <section class="project" id="architecture">
       <div class="board">
         <div class="span-4">{head("07", "Architecture", A)}{prose(A["blocks"][:1])}</div>
-        <figure class="span-8 pavilion">{img("images/pavilion.webp", "Render of the Void Pavilion: a vault of air printed earth blocks; light falls through the open cells at the crown")}<figcaption>The Void Pavilion, a 6 m vault of air printed earth blocks</figcaption></figure>
+        <figure class="span-8 pavilion">{img("img/void-pavilion.webp", "Render of the Void Pavilion: a vault of air printed earth blocks; light falls through the open cells at the crown")}<figcaption>The Void Pavilion, a 6 m vault of air printed earth blocks</figcaption></figure>
         <figure class="span-7">{svg("vault")}<figcaption>Elevation: cell size follows the thrust</figcaption></figure>
         <div class="span-5 self-center">{prose(A["blocks"][1:])}<div class="numbers">{nums}</div></div>
       </div>
@@ -181,7 +181,7 @@ html = f'''<!doctype html>
   <meta name="description" content="{E(C.TITLE)}, {E(C.SUB.lower())}: a speculative six arm printer that injects air into mud, clay, molten plastic or concrete, so the void becomes the structure. By {E(C.AUTHOR)}.">
   <meta property="og:title" content="{E(C.TITLE)} · {E(C.AUTHOR)}">
   <meta property="og:description" content="Printing the blank space: six robotic injectors push air into a soft medium until only thin walls remain.">
-  <meta property="og:image" content="{BASE}images/social-preview.jpg">
+  <meta property="og:image" content="{BASE}img/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 3.5 26.8 9.75v12.5L16 28.5 5.2 22.25V9.75z' fill='none' stroke='%23111' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%23c4512f' stroke-width='2.4'/%3E%3C/svg%3E">
   <script>
@@ -241,5 +241,5 @@ html = f'''<!doctype html>
 </html>
 '''
 open(os.path.join(SITE, "index.html"), "w").write(html)
-bad = [ch for ch in ("\u2014", "\u2013") if ch in html]
+bad = [ch for ch in ("—", "–") if ch in html]
 print("index.html written", len(html), "bytes; long dashes:", bad)

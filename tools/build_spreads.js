@@ -88,7 +88,7 @@ function rule(s, x, y, w, color = RULE, width = 0.75) {
 function facts(s, rows, x, y, w, labelW, size = 11.5, rowH = 0.42) {
   const body = rows.map(([k, v]) => [
     { text: k.toUpperCase(), options: { fontSize: 9.5, bold: true, color: C.text2, charSpacing: 1, valign: "middle", border: [{ type: "solid", pt: 0.75, color: RULE }, { type: "none" }, { type: "none" }, { type: "none" }] } },
-    { text: v, options: { fontSize: size, color: C.accent5, valign: "middle", lineSpacingMultiple: 1.15, border: [{ type: "solid", pt: 0.75, color: RULE }, { type: "none" }, { type: "none" }, { type: "none" }] } },
+    { text: v, options: { fontSize: size, color: C.accent5, valign: "middle", border: [{ type: "solid", pt: 0.75, color: RULE }, { type: "none" }, { type: "none" }, { type: "none" }] } },
   ]);
   s.addTable(body, { x, y, w, colW: [labelW, w - labelW], rowH, margin: [0.04, 0.06, 0.04, 0], fontFace: undefined });
 }
@@ -110,8 +110,8 @@ T.SECTIONS.forEach(([id, n, label, line], i) => {
   text(s, label, ix + 0.95, y, 4.9, 0.3, { fontSize: 14, color: C.text1, bold: true, lineSpacingMultiple: 1.0 });
   text(s, line, ix + 0.95, y + 0.3, 4.9, 0.3, { fontSize: 11, color: C.text2, lineSpacingMultiple: 1.0 });
 });
-pic(s, "hero.png", R0 - 0.35, 0.95, 15.9, 15.9 * 1350 / 2400, "Render of the air printer: six white industrial arms on risers around a rectangular table inject air into a free form lattice; the band at the top is wet foam with fresh orange cells", "Render: six arm air printer");
-cap(s, "Six arms around a rectangular table raise a free form lattice. The band at the top is wet foam, fresh cells in orange; below it the walls have drained into struts.", R0, 10.2, 12, 0.5);
+pic(s, "hero.png", R0 - 0.35, 0.95, 15.9, 15.9 * 1350 / 2400, "Render of the six arm air printer: white robotic arms on a hexagonal ring, syringe injectors in a block of clay; a wedge cut away shows the air cells forming inside", "Render: six arm air printer");
+cap(s, "Six arms on a hexagonal ring around a block of clay. The cut shows cells formed below and bubbles still growing near the needles.", R0, 10.2, 11, 0.5);
 
 // ---------- 2 premise | inversion ----------
 pres.addSection({ title: "Premise and inversion" });
@@ -146,10 +146,11 @@ s.addText(T.MACHINE.sub, { placeholder: "subL" });
 block(s, T.MACHINE.blocks[0][0], T.MACHINE.blocks[0][1], L0, 2.45, 4.4, 3.5);
 block(s, T.MACHINE.blocks[1][0], T.MACHINE.blocks[1][1], L0, 6.1, 4.4, 4.6);
 const px = 5.5, pw = 5.3;
-dg(s, "machine-plan-big", px, 2.3, pw, pw * 800 / 1000, "Plan of the print table: six arms on risers placed around the part, two at the front corners so the front stays open; dashed lines join the arms that fire together");
+dg(s, "machine-plan-big", px, 2.3, pw, pw * 930 / 1000, "Plan of the ring: six arms 60 degrees apart around the medium; opposite arms fire together; dashed arcs show each arm's reach");
 s.addShape(pres.shapes.LINE, { x: px, y: 7.47, w: 0.45, h: 0, line: { color: THEME.colors.accent1, width: 1.25, dashType: "dash" } });
-text(s, "arms that fire together", px + 0.55, 7.36, 2.1, 0.25, { fontSize: 10.5, color: C.text2 });
-text(s, "Table 2.6 by 1.8 m", px + 2.9, 7.36, 2.4, 0.25, { fontSize: 10.5, color: C.text2 });
+text(s, "opposite arms fire together", px + 0.55, 7.36, 2.3, 0.25, { fontSize: 10.5, color: C.text2 });
+s.addShape(pres.shapes.LINE, { x: px + 2.9, y: 7.47, w: 0.45, h: 0, line: { color: "9A9A94", width: 1, dashType: "sysDash" } });
+text(s, "reach of each arm", px + 3.45, 7.36, 1.9, 0.25, { fontSize: 10.5, color: C.text2 });
 text(s, "INJECTOR, IN SECTION", px, 7.85, pw, 0.28, { fontSize: 11.5, bold: true, color: C.accent1, charSpacing: 1.5 });
 T.MACHINE.anatomy.forEach(([n, name, c], i) => {
   const col = i < 4 ? 0 : 1, row = i < 4 ? i : i - 4;
@@ -161,7 +162,7 @@ T.MACHINE.anatomy.forEach(([n, name, c], i) => {
 });
 const ih = 8.4, iw = ih * 520 / 1180;
 dg(s, "injector-numbers", L1 - iw, 2.25, iw, ih, "Section through the syringe like injector, numbered: servo, barrel, plunger, pressure sensor, check valve, heater sleeve, needle");
-pic(s, "detail.jpg", R0, 0.62, CW, 8.75, "Close up render: syringe needles at the top of the lattice inject air into a wet band of foam; fresh cells are orange, the drained lattice below is brown", "Render: machine detail", { sizing: { type: "cover", w: CW, h: 8.75 } });
+pic(s, "detail.jpg", R0, 0.62, CW, 8.75, "Close up render: needles enter the clay block; the cut face shows orange air cells, formed below and still growing near the top", "Render: machine detail", { sizing: { type: "cover", w: CW, h: 8.75 } });
 const mf = T.MACHINE.facts;
 mf.forEach(([k, v], i) => {
   const x = colX("R", i % 3), y = i < 3 ? 9.62 : 10.28;
@@ -183,10 +184,10 @@ T.PROCESS.steps.forEach(([name, d], i) => {
     { x, y: y + 3.08, w: COL, h: 0.3, fontSize: 14, margin: 0, isTextBox: true });
   text(s, d, x, y + 3.42, COL - 0.6, 0.62, { fontSize: 12, color: C.text2, lineSpacingMultiple: 1.1 });
 });
-text(s, "THE TABLE AT WORK", R0, 0.7, 8, 0.32, { fontSize: 12, bold: true, color: C.accent1, charSpacing: 2 });
+text(s, "THE RING AT WORK", R0, 0.7, 8, 0.32, { fontSize: 12, bold: true, color: C.accent1, charSpacing: 2 });
 text(s, "Six moments from the animation", R0, 1.02, 14, 0.5, { fontSize: 20, color: C.text1 });
-const stillCaps = ["The arms reach the first points", "First cells at the base", "The front climbs; walls drain below",
-  "The opening takes shape", "The last cells near the top", "The walls drain; the lattice stands"];
+const stillCaps = ["The arms reach the first points", "First cells at the base", "Opposite arms fire together",
+  "The lattice climbs", "The last cells near the top", "The ring withdraws; the medium sets"];
 for (let i = 0; i < 6; i++) {
   const c = i % 3, r = Math.floor(i / 3), x = colX("R", c), y = r === 0 ? 1.85 : 5.3;
   pic(s, `frame-${i + 1}.jpg`, x, y, COL, COL * 540 / 960, `Animation frame ${i + 1}: ${stillCaps[i]}`, `Frame ${i + 1}`);
