@@ -301,60 +301,79 @@ def inversion(mode="print"):
     return s.out()
 
 
-# 03 machine plan ---------------------------------------------------------------------
+# 03 machine plan: the print table from above ------------------------------------------------------
 def machine_plan(mode="print", legend=True):
-    W, H = (1000, 1000) if legend else (1000, 930)
-    s = SVG(W, H, mode, "Plan of the six arm ring: arms 60 degrees apart, opposite arms fire together", fs=1.0 if legend else 1.45)
-    cx, cy, k = 500, 500, 220.0          # px per m
-    ring = 1.60 * k
-    hexp = lambda r, rot=0: [(cx + r * math.cos(math.radians(a + rot)), cy - r * math.sin(math.radians(a + rot))) for a in range(0, 360, 60)]
-    ringpoly = Polygon(hexp(ring))
-    # reach envelopes, clipped to the ring
-    for a in range(0, 360, 60):
-        bx, by = cx + ring * math.cos(math.radians(a)), cy - ring * math.sin(math.radians(a))
-        circ = Point(bx, by).buffer(1.55 * k, 96).exterior
-        seg = circ.intersection(ringpoly)
-        for g in getattr(seg, "geoms", [seg]):
-            if g.geom_type == "LineString":
-                s.poly(list(g.coords), "k2", 0.8, close=False, dash="3 5")
-    # sectors
-    for a in range(30, 390, 60):
-        r = 0.62 * k
-        s.line(cx, cy, cx + r * math.cos(math.radians(a)), cy - r * math.sin(math.radians(a)), "k2", 0.8, dash="2 4")
-    # plinth and block
-    s.poly(hexp(0.69 * k), "k fp", 1.2)
-    s.poly(hexp(0.62 * k), "k fm", 1.6)
-    # opposite pairs
-    for a in (0, 60, 120):
-        ar = math.radians(a)
-        s.line(cx + (ring - 40) * math.cos(ar), cy - (ring - 40) * math.sin(ar), cx - (ring - 40) * math.cos(ar), cy + (ring - 40) * math.sin(ar), "a", 1.0, dash="7 6")
-    # ring and arms
-    s.poly(hexp(ring), "k", 3.2)
-    for i, a in enumerate(range(0, 360, 60)):
-        ar = math.radians(a)
-        bx, by = cx + ring * math.cos(ar), cy - ring * math.sin(ar)
-        # arm footprint toward the block
-        tx, ty = cx + 0.78 * k * math.cos(ar), cy - 0.78 * k * math.sin(ar)
-        nx, ny = -math.sin(ar), -math.cos(ar)
-        s.poly([(bx + nx * 14, by + ny * 14), (tx + nx * 9, ty + ny * 9), (tx - nx * 9, ty - ny * 9), (bx - nx * 14, by - ny * 14)], "k fp", 1.3)
-        arrow(s, tx, ty, cx + 0.50 * k * math.cos(ar), cy - 0.50 * k * math.sin(ar), "a", 1.6, 8)
-        s.circle(bx, by, 0.165 * k, "k fp", 1.6)
-        s.circle(bx, by, 0.10 * k, "k", 1.0)
-        lx, ly = cx + (ring + 70) * math.cos(ar), cy - (ring + 70) * math.sin(ar)
-        s.text(lx, ly + 6, f"A{i + 1}", 18, "t", "middle", bold=True)
-    s.text(cx, cy + 92, "medium", 14, "tm", "middle")
-    # legend and scale
+    import layout as LY
+    import lattice_obj as LO
+    W, H = (1000, 890) if legend else (1000, 800)
+    s = SVG(W, H, mode, "Plan of the print table: six arms placed around the part, two at the front corners so the front stays open",
+            fs=1.0 if legend else 1.45)
+    k = 330.0
+    cx, cy = W / 2, 380
+    X = lambda x: cx + x * k
+    Y = lambda y: cy - y * k
+    tw, td = LY.TW, LY.TD
+    s.rect(X(-tw / 2), Y(td / 2), tw * k, td * k, "k fp", 3.0, rx=4)
+    s.rect(X(-tw / 2) + 9, Y(td / 2) + 9, tw * k - 18, td * k - 18, "k2", 0.8, rx=2)
+    # controller
+    c = LY.CONTROLLER
+    s.rect(X(c[0] - 0.17), Y(c[1] + 0.11), 0.34 * k, 0.22 * k, "k fm", 1.2, rx=3)
+    # the part: its base, waist and rim outlines, and the opening
+    ox, oy = LY.OBJ
+    for zf, cls, sw, dash in ((0.0, "k fm", 1.8, None), (0.45, "k2", 1.0, "3 5"), (1.0, "k2", 1.0, "8 5")):
+        z = zf * LO.HS
+        rx, ry, th, bx, by = LO.frame(np.array([z]))
+        tt = np.linspace(0, 2 * np.pi, 120)
+        px = rx[0] * np.cos(tt); py = ry[0] * np.sin(tt)
+        c0, s0 = np.cos(th[0]), np.sin(th[0])
+        wx = ox + bx[0] + c0 * px - s0 * py
+        wy = oy + by[0] + s0 * px + c0 * py
+        s.poly([(X(a), Y(b)) for a, b in zip(wx, wy)], cls, sw, dash=dash)
+    # opening at the front left, drawn on the rim
+    z = LO.HS
+    rx, ry, th, bx, by = LO.frame(np.array([z]))
+    half = np.sqrt((LO.HS - LO.z_cut(0)) / 0.30)
+    tt = np.linspace(LO.PHI_FRONT - half, LO.PHI_FRONT + half, 60)
+    rr = np.sqrt(rx[0] * ry[0])
+    s.poly([(X(ox + bx[0] + (rr + 0.05) * np.cos(t)), Y(oy + by[0] + (rr + 0.05) * np.sin(t))) for t in tt], "a", 2.0, close=False)
+    mid = LO.PHI_FRONT + half * 0.55
+    s.text(X(ox + bx[0] + (rr + 0.16) * np.cos(mid)), Y(oy + by[0] + (rr + 0.16) * np.sin(mid)) + 6, "opening", 13, "ta", "middle")
+    s.text(X(ox), Y(oy) + 5, "part", 14, "tm", "middle")
+    # pairs that fire together
+    for a, b in LY.PAIRS:
+        (x1, y1), (x2, y2) = LY.ARMS[a], LY.ARMS[b]
+        s.line(X(x1), Y(y1), X(x2), Y(y2), "a", 1.0, dash="7 6")
+    # arms: riser, base, reach toward the part
+    for i, (ax, ay) in enumerate(LY.ARMS):
+        v = np.array([ox - ax, oy - ay]); d = np.linalg.norm(v); v = v / d
+        tx, ty = ax + v[0] * (d - 0.36), ay + v[1] * (d - 0.36)
+        n = np.array([-v[1], v[0]])
+        s.poly([(X(ax + n[0] * 0.05), Y(ay + n[1] * 0.05)), (X(tx + n[0] * 0.03), Y(ty + n[1] * 0.03)),
+                (X(tx - n[0] * 0.03), Y(ty - n[1] * 0.03)), (X(ax - n[0] * 0.05), Y(ay - n[1] * 0.05))], "k fp", 1.3)
+        arrow(s, X(tx), Y(ty), X(tx + v[0] * 0.12), Y(ty + v[1] * 0.12), "a", 1.6, 8)
+        s.rect(X(ax - 0.18), Y(ay + 0.18), 0.36 * k, 0.36 * k, "k fp", 1.4, rx=4)
+        s.circle(X(ax), Y(ay), 0.135 * k, "k fp", 1.6)
+        s.circle(X(ax), Y(ay), 0.07 * k, "k", 1.0)
+        # label outside the table, on the line from the part through the arm
+        dv = np.array([ax - ox, ay - oy]); dv = dv / np.linalg.norm(dv)
+        tx_ = ((tw / 2) * np.sign(dv[0]) - ox) / dv[0] if abs(dv[0]) > 1e-6 else 1e9
+        ty_ = ((td / 2) * np.sign(dv[1]) - oy) / dv[1] if abs(dv[1]) > 1e-6 else 1e9
+        tb = min(tx_, ty_) + 0.15
+        s.text(X(ox + dv[0] * tb), Y(oy + dv[1] * tb) + 6, f"A{i + 1}", 18, "t", "middle", bold=True)
+    # the front stays open: a view cone from the front edge
+    fy = Y(-td / 2)
+    s.poly([(X(ox) - 70, fy + 70), (X(ox), fy - 14), (X(ox) + 70, fy + 70)], "k2", 1.0, close=False, dash="4 4")
+    s.text(X(ox), fy + 92, "front, kept open", 13, "tm", "middle")
     if not legend:
         return s.out()
-    s.line(60, 935, 60 + k, 935, "k", 2.0)
-    s.line(60, 927, 60, 943, "k", 1.2)
-    s.line(60 + k, 927, 60 + k, 943, "k", 1.2)
-    s.text(60, 965, "0", 12, "tm")
-    s.text(60 + k, 965, "1 m", 12, "tm", "middle")
-    s.line(640, 930, 690, 930, "a", 1.2, dash="7 6")
-    s.text(700, 935, "opposite arms fire together", 13, "tm")
-    s.line(640, 960, 690, 960, "k2", 0.9, dash="3 5")
-    s.text(700, 965, "reach of each arm", 13, "tm")
+    yb = H - 40
+    s.line(60, yb, 60 + k, yb, "k", 2.0)
+    s.line(60, yb - 8, 60, yb + 8, "k", 1.2)
+    s.line(60 + k, yb - 8, 60 + k, yb + 8, "k", 1.2)
+    s.text(60, yb + 26, "0", 12, "tm")
+    s.text(60 + k, yb + 26, "1 m", 12, "tm", "middle")
+    s.line(600, yb - 4, 650, yb - 4, "a", 1.2, dash="7 6")
+    s.text(660, yb + 1, "arms that fire together", 13, "tm")
     return s.out()
 
 
